@@ -1,6 +1,6 @@
 import { State } from "./state.js";
 
-export function startREPL(state: State) {
+export async function startREPL(state: State) {
   const r1 = state.readline;
   r1.prompt();
 
@@ -12,15 +12,13 @@ export function startREPL(state: State) {
     }
 
     const cmdName = words[0];
-    // const commands = state.commands;
     const cmd = state.commands[cmdName];
 
     if (cmd)
       try {
-        cmd.callback(state);
-      } catch (err) {
-        if (err instanceof Error)
-          console.log(err.message);
+        await cmd.callback(state);
+      } catch (e) {
+        console.log((e as Error).message);
       }
     else
       console.log(`Unknown command: "${cmdName}". Type "help" for a list of commands.`);

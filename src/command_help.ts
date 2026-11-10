@@ -1,7 +1,7 @@
 import { State } from "./state.js"
 
 
-export function commandHelp(state: State) {
+export async function commandHelp(state: State) {
   console.log();
   console.log("Welcome to the Pokedex!\nUsage:\n");
   for (const cmd of Object.values(state.commands)) {
