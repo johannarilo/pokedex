@@ -1,42 +1,34 @@
-import { createInterface } from "readline";
-import { getCommands } from "./commands.js";
+import { State } from "./state.js";
 
-export function cleanInput(input: string): string[] {
-  // return input.trim().split(" ").map(s => s.toLowerCase()).filter(s => s !== "");
-
-  return input.toLowerCase().trim().split(" ").filter(word => word !== "");
-}
-
-export function startREPL() {
-  const r1 = createInterface({
-    input: process.stdin,
-    output: process.stdout,
-    prompt: 'Pokedex > ',
-  });
-
+export function startREPL(state: State) {
+  const r1 = state.readline;
   r1.prompt();
 
   r1.on("line", async (command) => {
-    const cmds: string[] = cleanInput(command);
-    if (!cmds.length) {
+    const words: string[] = cleanInput(command);
+    if (!words.length) {
       r1.prompt();
       return;
     }
 
-    const cmdName = cmds[0];
-    const commands = getCommands();
-    const cmd = commands[cmdName];
+    const cmdName = words[0];
+    // const commands = state.commands;
+    const cmd = state.commands[cmdName];
 
     if (cmd)
       try {
-        cmd.callback(commands);
+        cmd.callback(state);
       } catch (err) {
         if (err instanceof Error)
           console.log(err.message);
       }
     else
-      console.log("Unknown command");
+      console.log(`Unknown command: "${cmdName}". Type "help" for a list of commands.`);
 
     r1.prompt();
   });
+}
+
+export function cleanInput(input: string): string[] {
+  return input.toLowerCase().trim().split(" ").filter(word => word !== "");
 }
