@@ -12,11 +12,13 @@ export async function startREPL(state: State) {
     }
 
     const cmdName = words[0];
+    const args = words.slice(1);
+
     const cmd = state.commands[cmdName];
 
     if (cmd)
       try {
-        await cmd.callback(state);
+        await cmd.callback(state, ...args);
       } catch (e) {
         console.log((e as Error).message);
       }
